@@ -1,0 +1,663 @@
+@page
+@model LilyMarket.Api.Pages.AuctionsCreateModel
+@{
+    ViewData["Title"] = "New Listing";
+}
+
+@section Styles {
+<style>
+
+        .section-card { background: white; border-radius: 1rem; padding: 1.25rem; margin-bottom: 1rem; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
+
+        input[type=text], input[type=number], input[type=datetime-local], textarea, select {
+          width: 100%;
+          border: 1.5px solid #bbf7d0;
+          border-radius: 0.75rem;
+          padding: 0.6rem 0.875rem;
+          font-size: 0.9rem;
+          outline: none;
+          transition: border-color 0.15s, box-shadow 0.15s;
+          font-family: 'DM Sans', sans-serif;
+          color: #14532d;
+        }
+        input:focus, textarea:focus, select:focus {
+          border-color: #16a34a;
+          box-shadow: 0 0 0 3px rgba(34,197,94,0.15);
+        }
+        label { display: block; font-size: 0.82rem; font-weight: 600; color: #166534; margin-bottom: 0.35rem; }
+
+        .condition-btn {
+          flex: 1; padding: 0.5rem; border-radius: 0.75rem; border: 1.5px solid #bbf7d0;
+          font-size: 0.8rem; font-weight: 600; color: #15803d; cursor: pointer;
+          transition: all 0.15s; text-align: center; background: white;
+        }
+        .condition-btn.active { background: #15803d; color: white; border-color: #15803d; }
+        .condition-btn:hover:not(.active) { background: #f0fdf4; }
+
+        .photo-remove {
+          position: absolute; top: 4px; right: 4px;
+          background: rgba(255,255,255,0.9); border-radius: 50%;
+          width: 1.4rem; height: 1.4rem;
+          display: flex; align-items: center; justify-content: center;
+          font-size: 0.75rem; cursor: pointer; line-height: 1;
+          border: none; padding: 0;
+          transition: background 0.15s, transform 0.15s;
+          box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+        }
+        .photo-remove:hover { background: #fee2e2; transform: scale(1.1); }
+
+        .validation-error { border-color: #f87171 !important; box-shadow: 0 0 0 3px rgba(248,113,113,0.15) !important; }
+        .field-error { color: #ef4444; font-size: 0.75rem; margin-top: 0.25rem; display: none; }
+
+        .photo-slot {
+          aspect-ratio: 1;
+          border-radius: 0.75rem;
+          border: 1.5px dashed #86efac;
+          display: flex; flex-direction: column; align-items: center; justify-content: center;
+          cursor: pointer;
+          background: #f0fdf4;
+          transition: background 0.15s;
+          font-size: 0.7rem; color: #16a34a; font-weight: 600; gap: 0.25rem;
+          position: relative;   /* ← нужно для absolute img */
+          overflow: hidden;     /* ← обрезает картинку по границе слота */
+        }
+        .photo-slot:hover { background: #dcfce7; }
+        .photo-slot.filled { border-style: solid; border-color: #22c55e; background: #dcfce7; cursor: pointer; }
+
+        .toggle-switch {
+          width: 2.5rem; height: 1.4rem; background: #bbf7d0; border-radius: 9999px;
+          position: relative; cursor: pointer; transition: background 0.2s;
+        }
+        .toggle-switch.on { background: #22c55e; }
+        .toggle-switch::after {
+          content: ''; position: absolute; width: 1rem; height: 1rem;
+          background: white; border-radius: 50%; top: 0.2rem; left: 0.2rem;
+          transition: transform 0.2s; box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+        }
+        .toggle-switch.on::after { transform: translateX(1.1rem); }
+
+        .sticky-bar {
+          position: fixed; bottom: 0; left: 0; right: 0;
+          background: white; border-top: 1px solid #dcfce7;
+          padding: 0.75rem 1rem; z-index: 50;
+          box-shadow: 0 -4px 16px rgba(21,128,61,0.08);
+        }
+
+        .step-dot {
+          width: 0.5rem; height: 0.5rem; border-radius: 50%;
+          background: #bbf7d0; transition: background 0.2s;
+        }
+        .step-dot.active { background: #16a34a; }
+    
+</style>
+}
+
+<!-- Navigation -->
+<nav class="bg-white shadow-lg sticky top-0 z-50">
+    <div class="max-w-2xl mx-auto px-4">
+        <div class="flex justify-between items-center h-14">
+            <a href="/auctions" class="flex items-center gap-2 text-swamp-600 hover:text-swamp-800">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+                </svg>
+                <span class="text-sm font-medium">Market</span>
+            </a>
+            <div class="flex items-center gap-2">
+                <svg class="h-8 w-8 text-swamp-600 inline" fill="currentColor" version="1.1"
+                     id="Layer_1" xmlns="http://www.w3.org/2000/svg" viewBox="-122.88 -122.88 757.76 757.76">
+                    <path d="M452.09,335.122c62.386-69.965,60.006-177.603,59.867-182.309c-0.255-8.712-7.161-15.767-15.864-16.21 c-2.307-0.116-34.685-1.557-74.997,6.427c-7.934-39.686-21.397-68.089-22.046-69.442c-3.695-7.715-12.621-11.393-20.681-8.529 c-1.409,0.502-30.793,11.089-64.301,33.391c-22.136-33.013-45.055-53.88-46.902-55.536c-6.353-5.7-15.98-5.7-22.333,0 c-1.847,1.658-24.767,22.523-46.902,55.536c-33.507-22.302-62.891-32.891-64.3-33.392c-8.061-2.866-16.983,0.815-20.681,8.529 c-0.649,1.353-14.111,29.756-22.046,69.442c-40.312-7.986-72.689-6.543-74.996-6.426c-8.706,0.441-15.61,7.497-15.865,16.21 c-0.138,4.706-2.518,112.345,59.867,182.309c-25.548,10.116-54.712,27.242-54.712,54.639c0,26.751,27.147,48.071,80.688,63.368 c45.665,13.047,106.079,20.232,170.114,20.232c64.035,0,124.449-7.185,170.114-20.232c53.54-15.297,80.688-36.617,80.688-63.368 C506.802,362.378,477.675,345.252,452.09,335.122z M478.058,170.096c-1.946,31.969-11.425,103.617-56.537,148.728 c-36.2,36.199-89.566,48.414-125.646,52.438c39.064-48.084,66.363-107.116,59.272-168.736 C398.199,176.455,451.645,171.071,478.058,170.096z M374.92,102.738c4.236,11.349,9.815,28.472,13.716,48.559 c-13.576,4.293-27.37,9.806-40.69,16.88c-4.406-14.561-10.245-28.283-16.784-40.922 C348.028,115.898,363.966,107.764,374.92,102.738z M256.021,79.056c35.584,38.182,66.859,90.846,66.859,143.503 c0,63.89-45.323,120.279-66.902,143.503c-21.587-23.163-66.859-79.39-66.859-143.503C189.12,170.1,220.169,117.642,256.021,79.056z M137.081,102.738c10.957,5.028,26.895,13.161,43.758,24.516c-6.539,12.639-12.377,26.362-16.784,40.922 c-13.319-7.074-27.113-12.587-40.689-16.88C127.267,131.207,132.847,114.083,137.081,102.738z M33.942,170.07 c26.377,0.94,79.734,6.278,122.913,32.453c-7.089,61.584,20.174,120.616,59.271,168.739 c-36.08-4.024-89.446-16.237-125.645-52.438C45.355,273.698,35.883,202.016,33.942,170.07z M416.928,420.976 c-42.759,12.217-99.912,18.946-160.927,18.946c-61.015,0-118.167-6.728-160.928-18.946 c-46.066-13.162-56.434-27.299-56.434-31.214c0-3.733,9.353-16.619,49.518-29.148c45.956,33.345,113.973,48.174,167.843,45.886 c53.029,2.254,121.345-12.148,167.843-45.886c40.165,12.529,49.518,25.415,49.518,29.148 C473.362,393.676,462.995,407.814,416.928,420.976z"></path>
+                </svg>
+                <span class="text-lg font-bold text-swamp-600">New Listing</span>
+            </div>
+            <!-- Auth -->
+            <div class="relative" id="profile-widget-desktop">
+                <a href="#" id="signin-btn-desktop" onclick="signIn()"
+                   class="hidden flex items-center gap-1.5 text-swamp-600 hover:text-swamp-800 font-medium">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                              d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                    </svg>
+                    Sign in
+                </a>
+                <button id="avatar-btn-desktop" class="flex items-center gap-2 focus:outline-none"
+                        onclick="toggleProfileMenu()">
+                    <img id="avatar-desktop" src="https://i.pravatar.cc/200?u=frogger_vig@@pravatar.com" alt="User"
+                         class="w-10 h-10 rounded-full border-2 border-swamp-400">
+                    <svg class="w-3 h-3 text-swamp-500" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd"
+                              d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
+                              clip-rule="evenodd"/>
+                    </svg>
+                </button>
+                <div id="profile-dropdown"
+                     class="hidden absolute right-0 top-10 w-44 bg-white rounded-2xl shadow-lg border border-swamp-100 py-1 z-50">
+                    <a href="/profile"
+                       class="flex items-center gap-2 px-4 py-2 text-sm text-swamp-700 hover:bg-swamp-50">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                  d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                        </svg>
+                        Profile
+                    </a>
+                    <div class="border-t border-swamp-50 mt-1">
+                        <button onclick="signOut()"
+                                class="flex items-center gap-2 w-full px-4 py-2 text-sm text-red-500 hover:bg-red-50">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+                            </svg>
+                            Sign out
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- Progress dots -->
+<div class="flex justify-center gap-2 py-3 bg-white border-b border-swamp-50">
+    <div class="step-dot active" id="dot1"></div>
+    <div class="step-dot active" id="dot2"></div>
+    <div class="step-dot" id="dot3"></div>
+    <div class="step-dot" id="dot4"></div>
+</div>
+
+<div class="max-w-2xl mx-auto px-4 pt-4">
+    <!-- Section 1: Item Details -->
+    <div class="section-card">
+        <h2 class="text-base font-bold text-swamp-900 mb-3 flex items-center gap-2">
+            <span class="w-6 h-6 bg-swamp-500 text-white rounded-full text-xs flex items-center justify-center font-bold">1</span>
+            Item Details
+        </h2>
+        <div class="space-y-3">
+            <div>
+                <label>Title <span class="text-red-400">*</span></label>
+                <input id="input-title" type="text" placeholder="e.g. MacBook Pro 13-inch 2021"
+                       value="MacBook Pro 13&quot; 2021 — M1 chip">
+                <p class="field-error" id="err-title">Title is required.</p>
+            </div>
+            <div>
+                <label>Description <span class="text-red-400">*</span></label>
+                <textarea id="input-description" rows="4" class="p-2"
+                          placeholder="Describe the item — condition, what's included, why you're selling…">Selling my M1 MacBook Pro. Battery cycle count under 100. Comes with original charger. Minor scratches on the bottom lid. Perfect for CS students.</textarea>
+                <p class="field-error" id="err-description">Description is required.</p>
+            </div>
+            <div>
+                <label>Category <span class="text-red-400">*</span></label>
+                <select id="input-category" class="p-2">
+                    <option value="">Select...</option>
+                    <option value="Tech">💻 Tech</option>
+                    <option value="Books">📚 Books</option>
+                    <option value="Furniture">🪑 Furniture</option>
+                    <option value="Clothing">👕 Clothing</option>
+                    <option value="Art">🎨 Art</option>
+                    <option value="Sports">🏋️ Sports</option>
+                    <option value="Other">🎲 Other</option>
+                </select>
+                <p class="field-error" id="err-category">Please select a category.</p>
+            </div>
+            <div>
+                <label>Condition <span class="text-red-400">*</span></label>
+                <div class="grid grid-cols-4 gap-2" id="condition-picker">
+                    <div class="condition-btn" data-value="New" onclick="selectCondition(this)">🌟<br><span>New</span></div>
+                    <div class="condition-btn active" data-value="Like New" onclick="selectCondition(this)">✅<br><span>Like New</span></div>
+                    <div class="condition-btn" data-value="Good" onclick="selectCondition(this)">👍<br><span>Good</span></div>
+                    <div class="condition-btn" data-value="Fair" onclick="selectCondition(this)">🔧<br><span>Fair</span></div>
+                </div>
+                <p class="field-error" id="err-condition">Please select a condition.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Section 2: Photos -->
+    <div class="section-card">
+        <h2 class="text-base font-bold text-swamp-900 mb-1 flex items-center gap-2">
+            <span class="w-6 h-6 bg-swamp-500 text-white rounded-full text-xs flex items-center justify-center font-bold">2</span>
+            Photos
+            <span class="text-red-400">*</span>
+        </h2>
+        <p class="text-xs text-swamp-500 mb-3">Add up to 6 photos. First photo is the cover. Tap to change.</p>
+
+        <input type="file" id="photo-file-input" accept="image/*" class="hidden" onchange="onPhotoSelected(event)">
+
+        <div class="grid grid-cols-3 gap-2" id="photo-grid">
+            <!-- Слоты генерируются JS-ом после загрузки DOM -->
+        </div>
+        <p class="field-error" id="err-photos" style="margin-top:0.5rem;">At least one photo is required.</p>
+    </div>
+
+    <!-- Section 3: Pricing -->
+    <div class="section-card">
+        <h2 class="text-base font-bold text-swamp-900 mb-3 flex items-center gap-2">
+            <span class="w-6 h-6 bg-swamp-500 text-white rounded-full text-xs flex items-center justify-center font-bold">3</span>
+            Pricing
+        </h2>
+        <div class="space-y-3">
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label>Starting bid ($) <span class="text-red-400">*</span></label>
+                    <input id="input-starting-bid" type="number" placeholder="500" min="1"/>
+                    <p class="field-error" id="err-starting-bid">Enter a starting bid greater than 0.</p>
+                </div>
+                <div>
+                    <label>Min. increment ($) <span class="text-red-400">*</span></label>
+                    <input id="input-min-increment" type="number" placeholder="10" min="1"/>
+                    <p class="field-error" id="err-min-increment">Enter a minimum increment greater than 0.</p>
+                </div>
+            </div>
+            <div class="bg-swamp-50 rounded-xl p-3">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-semibold text-swamp-800">Buy Now price</p>
+                        <p class="text-xs text-swamp-500">Let buyers skip the auction entirely</p>
+                    </div>
+                    <div class="toggle-switch on" id="buyNowToggle" onclick="toggleBuyNow()"></div>
+                </div>
+                <div class="mt-2" id="buyNowField">
+                    <label>Buy Now price ($)</label>
+                    <input id="input-buy-now-price" type="number" placeholder="500" min="1"/>
+                    <p class="text-xs text-swamp-500 mt-1">Must be higher than starting bid. Auction closes instantly when met.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Section 4: Logistics -->
+    <div class="section-card">
+        <h2 class="text-base font-bold text-swamp-900 mb-3 flex items-center gap-2">
+            <span class="w-6 h-6 bg-swamp-500 text-white rounded-full text-xs flex items-center justify-center font-bold">4</span>
+            Logistics
+        </h2>
+        <div class="space-y-3">
+            <div>
+                <label>Auction ends at <span class="text-red-400">*</span></label>
+                <input id="input-end-time" type="datetime-local">
+                <p class="text-xs text-swamp-500 mt-1">Minimum 1 hour from now. Maximum 7 days.</p>
+                <p class="field-error" id="err-end-time">Please set a valid end time.</p>
+            </div>
+            <div>
+                <label>Pickup / meetup location <span class="text-red-400">*</span></label>
+                <input id="input-location" type="text" placeholder="e.g. Main Library entrance, Dorm B lobby…"
+                       value="Main Library entrance, Building C">
+                <p class="text-xs text-swamp-500 mt-1">Cash on pickup only for MVP. Be specific enough for the winner to find you.</p>
+                <p class="field-error" id="err-location">Please enter a pickup location.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Rules reminder -->
+    <div class="bg-swamp-50 border border-swamp-200 rounded-xl p-3 mb-4">
+        <p class="text-xs text-swamp-700 leading-relaxed">
+            <span class="font-bold">📋 Quick reminder:</span> Once a bid is placed you can't cancel this listing. By posting you agree to meet the winner and complete the sale in good faith.
+        </p>
+    </div>
+</div>
+
+<!-- Sticky bottom bar -->
+<div class="sticky-bar">
+    <div class="max-w-2xl mx-auto flex justify-end gap-3">
+        <button onclick="handlePost()"
+                class="bg-swamp-500 hover:bg-swamp-600 text-white font-semibold px-6 py-2.5 rounded-full transition-colors shadow-sm whitespace-nowrap">
+            Post Listing 🐸
+        </button>
+    </div>
+</div>
+
+<div id="successToast"
+     class="hidden fixed top-20 left-1/2 -translate-x-1/2 bg-swamp-800 text-white text-sm px-5 py-3 rounded-full shadow-lg z-50 font-medium">
+    ✅ Listing posted! Redirecting…
+</div>
+
+@section Scripts {
+<script>
+
+    const API_BASE = window.location.origin;
+
+    // ── Condition picker ──────────────────────────────────────────────────────
+    function selectCondition(btn) {
+      document.querySelectorAll('.condition-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      showError('err-condition', false);
+    }
+
+    // ── Buy-now toggle ────────────────────────────────────────────────────────
+    function toggleBuyNow() {
+      const toggle = document.getElementById('buyNowToggle');
+      const field  = document.getElementById('buyNowField');
+      toggle.classList.toggle('on');
+      const isOn = toggle.classList.contains('on');
+      field.style.display = isOn ? 'block' : 'none';
+      if (!isOn) document.getElementById('input-buy-now-price').value = '';
+    }
+
+    // ── Photo management ──────────────────────────────────────────────────────
+    const API_BASE_UPLOAD = API_BASE;
+    // SVG-заглушка — не требует сети
+    const DEFAULT_COVER_SVG = 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%22-122.88%20-122.88%20757.76%20757.76%22%20width%3D%22400%22%20height%3D%22400%22%3E%3Crect%20width%3D%22512%22%20height%3D%22512%22%20x%3D%22-122.88%22%20y%3D%22-122.88%22%20fill%3D%22%23f0fdf4%22%20rx%3D%2280%22%2F%3E%3Cpath%20fill%3D%22%2316a34a%22%20d%3D%22M452.09%2C335.122c62.386-69.965%2C60.006-177.603%2C59.867-182.309c-0.255-8.712-7.161-15.767-15.864-16.21%20c-2.307-0.116-34.685-1.557-74.997%2C6.427c-7.934-39.686-21.397-68.089-22.046-69.442c-3.695-7.715-12.621-11.393-20.681-8.529%20c-1.409%2C0.502-30.793%2C11.089-64.301%2C33.391c-22.136-33.013-45.055-53.88-46.902-55.536c-6.353-5.7-15.98-5.7-22.333%2C0%20c-1.847%2C1.658-24.767%2C22.523-46.902%2C55.536c-33.507-22.302-62.891-32.891-64.3-33.392c-8.061-2.866-16.983%2C0.815-20.681%2C8.529%20c-0.649%2C1.353-14.111%2C29.756-22.046%2C69.442c-40.312-7.986-72.689-6.543-74.996-6.426c-8.706%2C0.441-15.61%2C7.497-15.865%2C16.21%20c-0.138%2C4.706-2.518%2C112.345%2C59.867%2C182.309c-25.548%2C10.116-54.712%2C27.242-54.712%2C54.639c0%2C26.751%2C27.147%2C48.071%2C80.688%2C63.368%20c45.665%2C13.047%2C106.079%2C20.232%2C170.114%2C20.232c64.035%2C0%2C124.449-7.185%2C170.114-20.232c53.54-15.297%2C80.688-36.617%2C80.688-63.368%20C506.802%2C362.378%2C477.675%2C345.252%2C452.09%2C335.122z%20M478.058%2C170.096c-1.946%2C31.969-11.425%2C103.617-56.537%2C148.728%20c-36.2%2C36.199-89.566%2C48.414-125.646%2C52.438c39.064-48.084%2C66.363-107.116%2C59.272-168.736%20C398.199%2C176.455%2C451.645%2C171.071%2C478.058%2C170.096z%20M374.92%2C102.738c4.236%2C11.349%2C9.815%2C28.472%2C13.716%2C48.559%20c-13.576%2C4.293-27.37%2C9.806-40.69%2C16.88c-4.406-14.561-10.245-28.283-16.784-40.922%20C348.028%2C115.898%2C363.966%2C107.764%2C374.92%2C102.738z%20M256.021%2C79.056c35.584%2C38.182%2C66.859%2C90.846%2C66.859%2C143.503%20c0%2C63.89-45.323%2C120.279-66.902%2C143.503c-21.587-23.163-66.859-79.39-66.859-143.503C189.12%2C170.1%2C220.169%2C117.642%2C256.021%2C79.056z%20M137.081%2C102.738c10.957%2C5.028%2C26.895%2C13.161%2C43.758%2C24.516c-6.539%2C12.639-12.377%2C26.362-16.784%2C40.922%20c-13.319-7.074-27.113-12.587-40.689-16.88C127.267%2C131.207%2C132.847%2C114.083%2C137.081%2C102.738z%20M33.942%2C170.07%20c26.377%2C0.94%2C79.734%2C6.278%2C122.913%2C32.453c-7.089%2C61.584%2C20.174%2C120.616%2C59.271%2C168.739%20c-36.08-4.024-89.446-16.237-125.645-52.438C45.355%2C273.698%2C35.883%2C202.016%2C33.942%2C170.07z%20M416.928%2C420.976%20c-42.759%2C12.217-99.912%2C18.946-160.927%2C18.946c-61.015%2C0-118.167-6.728-160.928-18.946%20c-46.066-13.162-56.434-27.299-56.434-31.214c0-3.733%2C9.353-16.619%2C49.518-29.148c45.956%2C33.345%2C113.973%2C48.174%2C167.843%2C45.886%20c53.029%2C2.254%2C121.345-12.148%2C167.843-45.886c40.165%2C12.529%2C49.518%2C25.415%2C49.518%2C29.148%20C473.362%2C393.676%2C462.995%2C407.814%2C416.928%2C420.976z%22%2F%3E%3C%2Fsvg%3E';
+
+    let targetSlotIndex = null;
+    // photoUrls[0] = null означает «использовать дефолт при отправке»
+    const photoUrls = {};
+
+    // Инициализация сетки слотов после загрузки DOM
+    function initPhotoGrid() {
+      const grid = document.getElementById('photo-grid');
+      // Слот 0 — обложка с заглушкой
+      grid.innerHTML = '';
+      for (let i = 0; i < 2; i++) {
+        const div = document.createElement('div');
+        div.className = 'photo-slot' + (i === 0 ? ' filled' : '');
+        div.dataset.slot = i;
+        if (i === 0) {
+          div.innerHTML = `
+            <img src="${DEFAULT_COVER_SVG}" class="w-full h-full object-cover absolute inset-0" alt="Cover">
+            <span class="absolute top-1.5 left-2 bg-white/90 rounded-full text-swamp-700 font-bold" style="font-size:0.6rem;padding:1px 6px;">Cover</span>
+            <span class="absolute bottom-1.5 left-1/2 -translate-x-1/2 bg-black/40 text-white rounded-full" style="font-size:0.55rem;padding:1px 6px;white-space:nowrap;">tap to change</span>
+          `;
+          div.onclick = () => openPhotoPicker(0);
+        } else {
+          div.innerHTML = `<svg class="w-5 h-5 text-swamp-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>`;
+          div.onclick = () => openPhotoPicker(i);
+        }
+        grid.appendChild(div);
+      }
+    }
+
+    function openPhotoPicker(slotIndex) {
+      targetSlotIndex = slotIndex;
+      document.getElementById('photo-file-input').value = '';
+      document.getElementById('photo-file-input').click();
+    }
+
+    async function onPhotoSelected(event) {
+      const file = event.target.files[0];
+      if (!file || targetSlotIndex === null) return;
+
+      const previewUrl = URL.createObjectURL(file);
+      const slotForThisUpload = targetSlotIndex;
+      targetSlotIndex = null;
+
+      fillSlot(slotForThisUpload, previewUrl, true);
+
+      const token = localStorage.getItem('token');
+      try {
+        const formData = new FormData();
+        formData.append('file', file);
+        const res = await fetch(`${API_BASE}/api/uploads`, {
+          method: 'POST',
+          headers: { 'Authorization': `Bearer ${token}` },
+          body: formData
+        });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          alert(err.error || 'Failed to upload photo.');
+          resetSlot(slotForThisUpload);
+          URL.revokeObjectURL(previewUrl);
+          return;
+        }
+        const { url } = await res.json();
+        photoUrls[slotForThisUpload] = url;
+        // Заменить превью на финальный URL без мерцания
+        const img = document.querySelector(`[data-slot="${slotForThisUpload}"] img`);
+        if (img) img.src = url;
+        // Убрать спиннер
+        const spinner = document.querySelector(`[data-slot="${slotForThisUpload}"] .upload-spinner`);
+        if (spinner) spinner.remove();
+        URL.revokeObjectURL(previewUrl);
+        showError('err-photos', false);
+
+        // Добавить следующий пустой слот если его ещё нет
+        // Считаем по существующим слотам, а не по photoUrls (слот 0 может быть дефолтным)
+        const existingSlots = document.querySelectorAll('[data-slot]');
+        const maxSlot = Math.max(...[...existingSlots].map(s => parseInt(s.dataset.slot)));
+        if (maxSlot < 5) {
+          const nextIndex = maxSlot + 1;
+          if (!document.querySelector(`[data-slot="${nextIndex}"]`)) {
+            const grid = document.getElementById('photo-grid');
+            const div = document.createElement('div');
+            div.className = 'photo-slot';
+            div.dataset.slot = nextIndex;
+            div.innerHTML = `<svg class="w-5 h-5 text-swamp-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>`;
+            div.onclick = () => openPhotoPicker(nextIndex);
+            grid.appendChild(div);
+          }
+        }
+      } catch(e) {
+        alert('Network error during upload: ' + e.message);
+        resetSlot(slotForThisUpload);
+        URL.revokeObjectURL(previewUrl);
+      }
+    }
+
+    function fillSlot(slotIndex, imageUrl, uploading = false) {
+      const slot = document.querySelector(`[data-slot="${slotIndex}"]`);
+      if (!slot) return;
+
+      const isCover = slotIndex === 0;
+      slot.classList.add('filled');
+
+      slot.innerHTML = `
+        <img src="${imageUrl}" class="w-full h-full object-cover absolute inset-0" alt="Photo ${slotIndex + 1}" style="display:block;">
+        ${isCover ? '<span class="absolute top-1.5 left-2 bg-white/90 rounded-full text-swamp-700 font-bold" style="font-size:0.6rem;padding:1px 6px;">Cover</span>' : ''}
+        ${uploading ? '<div class="upload-spinner absolute inset-0 flex items-center justify-center bg-black/30"><svg class="w-6 h-6 text-white animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"/></svg></div>' : ''}
+        <button class="photo-remove" onclick="event.stopPropagation(); resetSlot(${slotIndex})" title="Remove photo">✕</button>
+      `;
+      slot.onclick = () => openPhotoPicker(slotIndex);
+    }
+
+    function resetSlot(slotIndex) {
+      delete photoUrls[slotIndex];
+      const slot = document.querySelector(`[data-slot="${slotIndex}"]`);
+      if (!slot) return;
+
+      const isCover = slotIndex === 0;
+      slot.classList.remove('filled');
+
+      if (isCover) {
+        slot.innerHTML = `
+          <img src="${DEFAULT_COVER_SVG}" class="w-full h-full object-cover absolute inset-0" alt="Cover">
+          <span class="absolute top-1.5 left-2 bg-white/90 rounded-full text-swamp-700 font-bold" style="font-size:0.6rem;padding:1px 6px;">Cover</span>
+          <span class="absolute bottom-1.5 left-1/2 -translate-x-1/2 bg-black/40 text-white rounded-full" style="font-size:0.55rem;padding:1px 6px;white-space:nowrap;">tap to change</span>
+        `;
+        slot.classList.add('filled'); // слот 0 всегда считается заполненным (дефолт)
+        // photoUrls[0] = null — при отправке используется дефолт
+        delete photoUrls[0];
+      } else {
+        slot.innerHTML = `<svg class="w-5 h-5 text-swamp-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>`;
+      }
+      slot.onclick = () => openPhotoPicker(slotIndex);
+    }
+
+    // ── Validation helpers ────────────────────────────────────────────────────
+    function showError(id, show) {
+      const el = document.getElementById(id);
+      if (el) el.style.display = show ? 'block' : 'none';
+    }
+
+    function markField(inputId, errId, invalid) {
+      const el = document.getElementById(inputId);
+      if (el) el.classList.toggle('validation-error', invalid);
+      showError(errId, invalid);
+      return invalid;
+    }
+
+    // ── handlePost ────────────────────────────────────────────────────────────
+    async function handlePost() {
+      const title         = document.getElementById('input-title').value.trim();
+      const description   = document.getElementById('input-description').value.trim();
+      const category      = document.getElementById('input-category').value;
+      const conditionBtn  = document.querySelector('#condition-picker .condition-btn.active');
+      const condition     = conditionBtn?.dataset.value ?? '';
+      const startingBid   = parseFloat(document.getElementById('input-starting-bid').value);
+      const minIncrement  = parseFloat(document.getElementById('input-min-increment').value);
+      const buyNowEnabled = document.getElementById('buyNowToggle').classList.contains('on');
+      const buyNowPrice   = buyNowEnabled ? parseFloat(document.getElementById('input-buy-now-price').value) : null;
+      const endTime       = document.getElementById('input-end-time').value;
+      const location      = document.getElementById('input-location').value.trim();
+
+      let hasError = false;
+      hasError = markField('input-title',        'err-title',        !title)              || hasError;
+      hasError = markField('input-description',  'err-description',  !description)        || hasError;
+      hasError = markField('input-category',     'err-category',     !category)           || hasError;
+      hasError = markField('input-starting-bid', 'err-starting-bid', !(startingBid > 0))  || hasError;
+      hasError = markField('input-min-increment','err-min-increment',!(minIncrement > 0))  || hasError;
+      hasError = markField('input-end-time',     'err-end-time',     !endTime)            || hasError;
+      hasError = markField('input-location',     'err-location',     !location)           || hasError;
+      showError('err-condition', !condition);
+      if (!condition) hasError = true;
+
+      if (buyNowEnabled && buyNowPrice <= startingBid) {
+        markField('input-buy-now-price', null, true);
+        alert('Buy Now price must be greater than the starting bid.');
+        hasError = true;
+      }
+      if (hasError) return;
+
+      // Слот 0 всегда есть (дефолтная SVG или загруженное фото)
+      const imageUrl = photoUrls[0] ?? null;
+
+      const listing = {
+        title, description, category, condition,
+        startingBid,
+        minimumIncrement: minIncrement,
+        buyNowPrice,
+        endTime: new Date(endTime).toISOString(),
+        pickupLocation: location,
+        imageUrl,
+      };
+
+      const token = localStorage.getItem('token');
+      if (!token) { openAuthModal(); return; }
+      try {
+        const res = await fetch(`${API_BASE}/api/auctions`, {
+          method: 'POST',
+          headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify(listing),
+        });
+        if (!res.ok) {
+          const err = await res.json();
+          alert(err.error || 'Failed to create auction');
+          return;
+        }
+        const created = await res.json();
+        const toast = document.getElementById('successToast');
+        toast.classList.remove('hidden');
+        setTimeout(() => { window.location.href = `/auctions-detail?id=${created.id}`; }, 1800);
+      } catch(e) {
+        alert('Network error: ' + e.message);
+      }
+    }
+
+    // ── Auth ──────────────────────────────────────────────────────────────────
+    function applyAuthState() {
+      const user = JSON.parse(sessionStorage.getItem('gsUser') || 'null');
+      const loggedIn = !!user;
+      const avatarUrl = user ? `https://i.pravatar.cc/200?u=${user.email}` : 'https://i.pravatar.cc/200?u=default@@uni.edu';
+      document.getElementById('signin-btn-desktop').classList.toggle('hidden', loggedIn);
+      const btn = document.getElementById('avatar-btn-desktop');
+      btn.classList.toggle('hidden', !loggedIn);
+      btn.classList.toggle('flex', loggedIn);
+      const av = document.getElementById('avatar-desktop');
+      if (av) av.src = avatarUrl;
+    }
+    function toggleProfileMenu() { document.getElementById('profile-dropdown').classList.toggle('hidden'); }
+    document.addEventListener('click', e => {
+      if (!document.getElementById('profile-widget-desktop').contains(e.target))
+        document.getElementById('profile-dropdown').classList.add('hidden');
+    });
+    function signOut() {
+      localStorage.removeItem('token');
+      sessionStorage.removeItem('gsUser');
+      applyAuthState();
+      toggleProfileMenu();
+    }
+    function signIn() { openAuthModal(); }
+
+    function openAuthModal() {
+      if (document.getElementById('_authModal')) {
+        document.getElementById('_authModal').style.display='flex'; return;
+      }
+      const m = document.createElement('div');
+      m.id = '_authModal';
+      m.style = 'position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:9999';
+      m.innerHTML = `
+        <div style="background:#fff;border-radius:16px;padding:28px;width:320px;box-shadow:0 8px 32px rgba(0,0,0,.2)">
+          <h2 style="margin:0 0 16px;font-size:1.2rem;font-weight:700">Lily Market</h2>
+          <input id="_aEmail" type="email" placeholder="Email" style="width:100%;margin-bottom:10px;padding:10px;border:1.5px solid #d1fae5;border-radius:8px;box-sizing:border-box">
+          <input id="_aPwd" type="password" placeholder="Password" style="width:100%;margin-bottom:14px;padding:10px;border:1.5px solid #d1fae5;border-radius:8px;box-sizing:border-box">
+          <button onclick="_authLogin()" style="width:100%;padding:11px;background:#15803d;color:#fff;border:none;border-radius:8px;font-weight:700;cursor:pointer;margin-bottom:8px">Sign in</button>
+          <button onclick="_authRegister()" style="width:100%;padding:11px;background:#f0fdf4;color:#15803d;border:1.5px solid #bbf7d0;border-radius:8px;font-weight:700;cursor:pointer;margin-bottom:8px">Register</button>
+          <button onclick="document.getElementById('_authModal').style.display='none'" style="width:100%;padding:8px;background:none;border:none;color:#6b7280;cursor:pointer">Cancel</button>
+          <p id="_aErr" style="color:#dc2626;font-size:.85rem;margin:6px 0 0;display:none"></p>
+        </div>`;
+      document.body.appendChild(m);
+    }
+
+    async function _authLogin() {
+      const email = document.getElementById('_aEmail').value;
+      const pwd = document.getElementById('_aPwd').value;
+      const err = document.getElementById('_aErr');
+      try {
+        const r = await fetch(`${API_BASE}/api/auth/login`, {
+          method:'POST', headers:{'Content-Type':'application/json'},
+          body: JSON.stringify({email, password:pwd})
+        });
+        const d = await r.json();
+        if (!r.ok) { err.textContent=d.error||'Login failed'; err.style.display='block'; return; }
+        localStorage.setItem('token', d.token);
+        sessionStorage.setItem('gsUser', JSON.stringify({name:d.user.username, email:d.user.email}));
+        document.getElementById('_authModal').style.display='none';
+        applyAuthState();
+      } catch(e) { err.textContent='Network error'; err.style.display='block'; }
+    }
+
+    async function _authRegister() {
+      const email = document.getElementById('_aEmail').value;
+      const pwd = document.getElementById('_aPwd').value;
+      const err = document.getElementById('_aErr');
+      try {
+        const r = await fetch(`${API_BASE}/api/auth/register`, {
+          method:'POST', headers:{'Content-Type':'application/json'},
+          body: JSON.stringify({username: email.split('@@')[0], email, password:pwd})
+        });
+        const d = await r.json();
+        if (!r.ok) { err.textContent=d.error||'Register failed'; err.style.display='block'; return; }
+        localStorage.setItem('token', d.token);
+        sessionStorage.setItem('gsUser', JSON.stringify({name:d.user.username, email:d.user.email}));
+        document.getElementById('_authModal').style.display='none';
+        applyAuthState();
+      } catch(e) { err.textContent='Network error'; err.style.display='block'; }
+    }
+
+    // ── Init ──────────────────────────────────────────────────────────────────
+    document.addEventListener('DOMContentLoaded', () => {
+      // Инициализировать сетку фото (после загрузки DOM)
+      initPhotoGrid();
+
+      // Дефолтное время — завтра 18:00
+      const tomorrow = new Date();
+      tomorrow.setDate(tomorrow.getDate() + 1);
+      tomorrow.setHours(18, 0, 0, 0);
+      const pad = n => String(n).padStart(2, '0');
+      document.getElementById('input-end-time').value =
+        `${tomorrow.getFullYear()}-${pad(tomorrow.getMonth()+1)}-${pad(tomorrow.getDate())}T18:00`;
+
+      // Восстановить сессию
+      (async () => {
+        const token = localStorage.getItem('token');
+        if (token && !sessionStorage.getItem('gsUser')) {
+          try {
+            const r = await fetch(`${API_BASE}/api/auth/me`, {headers:{'Authorization':`Bearer ${token}`}});
+            if (r.ok) {
+              const u = await r.json();
+              sessionStorage.setItem('gsUser', JSON.stringify({name:u.username, email:u.email}));
+            }
+          } catch(e) {}
+        }
+        applyAuthState();
+      })();
+    });
+
+</script>
+}
